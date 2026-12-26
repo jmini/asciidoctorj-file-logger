@@ -25,6 +25,7 @@ import org.asciidoctor.ast.Cursor;
 import org.asciidoctor.log.LogRecord;
 import org.asciidoctor.log.Severity;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 public class FileLoggerTest {
 
@@ -54,6 +55,19 @@ public class FileLoggerTest {
                 "{\"fileName\":\"" + path + "\",\"lineStart\":3,\"message\":\"list item index: expected 1, got 8\",\"category\":\"Asciidoctor\",\"severity\":\"HIGH\"}\n",
                 "{\"fileName\":\"" + path + "\",\"lineStart\":4,\"message\":\"list item index: expected 2, got 5\",\"category\":\"Asciidoctor\",\"severity\":\"HIGH\"}\n",
                 "{\"message\":\"skipping reference to missing attribute: bla\",\"category\":\"Asciidoctor\",\"severity\":\"HIGH\"}\n");
+    }
+
+    @Test
+    public void testParentDirectoryIsCreated(@TempDir Path tempDir) throws Exception {
+        Path logFile = tempDir.resolve("build/asciidoctor.log");
+
+        FileLogger logger = new FileLogger(logFile);
+        logger.log(new LogRecord(Severity.WARN, "some message"));
+
+        assertThat(logFile).exists();
+        assertThat(Files.readAllLines(logFile)).hasSize(2)
+                .last()
+                .isEqualTo("{\"message\":\"some message\",\"category\":\"Asciidoctor\",\"severity\":\"HIGH\"}");
     }
 
     @Test

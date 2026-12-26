@@ -30,10 +30,17 @@ public class FileLogger implements LogHandler {
 
     private static Gson gson = new Gson();
 
+    private final Path path;
+
     public FileLogger() {
-        Path path = Paths.get("build/asciidoctor.log");
+        this(Paths.get("build/asciidoctor.log"));
+    }
+
+    FileLogger(Path path) {
+        this.path = path;
         try {
             if (Files.notExists(path)) {
+                Files.createDirectories(path.getParent());
                 Files.createFile(path);
             }
             String timestamp = Instant.now()
@@ -50,7 +57,6 @@ public class FileLogger implements LogHandler {
 
     @Override
     public void log(LogRecord logRecord) {
-        Path path = Paths.get("build/asciidoctor.log");
         try {
             Files.write(path, convertLog(logRecord).getBytes(StandardCharsets.UTF_8), StandardOpenOption.APPEND);
         } catch (IOException e) {
