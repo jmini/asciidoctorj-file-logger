@@ -19,7 +19,7 @@ import java.util.HashMap;
 
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Asciidoctor.Factory;
-import org.asciidoctor.OptionsBuilder;
+import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.asciidoctor.ast.Cursor;
 import org.asciidoctor.log.LogRecord;
@@ -40,11 +40,11 @@ public class FileLoggerTest {
         HashMap<String, Object> attributes = new java.util.HashMap<String, Object>();
         attributes.put("attribute-missing", "warn");
 
-        String html = asciidoctor.convertFile(new File(ADOC_FILE), OptionsBuilder.options()
-                .safe(SafeMode.UNSAFE)
-                .attributes(attributes)
-                .toFile(false)
-                .get());
+        Options options = createOptions();
+        options.setSafe(SafeMode.UNSAFE);
+        options.setAttributes(attributes);
+        options.setToFile(false);
+        String html = asciidoctor.convertFile(new File(ADOC_FILE), options);
 
         Path path = Paths.get(ADOC_FILE)
                 .toAbsolutePath();
@@ -93,5 +93,25 @@ public class FileLoggerTest {
         String expectedContent = new String(Files.readAllBytes(exampleLogPath));
 
         assertThat(content).isEqualTo(expectedContent);
+    }
+
+    /**
+     * Creates the options with any version of AsciidoctorJ: the constructor is not public since the version 3, and 'builder()' is new in the version 2.5.
+     */
+    private static Options createOptions() {
+        try {
+            try {
+                Object builder = Options.class.getMethod("builder")
+                        .invoke(null);
+                return (Options) builder.getClass()
+                        .getMethod("build")
+                        .invoke(builder);
+            } catch (NoSuchMethodException e) {
+                return Options.class.getConstructor()
+                        .newInstance();
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not create the options", e);
+        }
     }
 }
