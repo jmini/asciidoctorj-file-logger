@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
+import java.util.UUID;
 
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Asciidoctor.Factory;
@@ -55,6 +56,32 @@ public class FileLoggerTest {
                 "{\"fileName\":\"" + path + "\",\"lineStart\":3,\"message\":\"list item index: expected 1, got 8\",\"category\":\"Asciidoctor\",\"severity\":\"HIGH\"}\n",
                 "{\"fileName\":\"" + path + "\",\"lineStart\":4,\"message\":\"list item index: expected 2, got 5\",\"category\":\"Asciidoctor\",\"severity\":\"HIGH\"}\n",
                 "{\"message\":\"skipping reference to missing attribute: bla\",\"category\":\"Asciidoctor\",\"severity\":\"HIGH\"}\n");
+    }
+
+    @Test
+    public void testDefaultLogPath() {
+        Path defaultPath = Paths.get("build/asciidoctor.log");
+        assertThat(FileLogger.resolveLogPath(null)).isEqualTo(defaultPath);
+        assertThat(FileLogger.resolveLogPath("  ")).isEqualTo(defaultPath);
+    }
+
+    @Test
+    public void testConfiguredLogPath(@TempDir Path tempDir) {
+        Path relative = Paths.get("reports", "build warnings.log");
+        Path absolute = tempDir.resolve(relative);
+        assertThat(FileLogger.resolveLogPath(relative.toString())).isEqualTo(relative);
+        assertThat(FileLogger.resolveLogPath(absolute.toString())).isEqualTo(absolute);
+    }
+
+    @Test
+    public void testLogFileWithoutParentDirectory() throws Exception {
+        Path logFile = FileLogger.resolveLogPath("asciidoctor-" + UUID.randomUUID() + ".log");
+        try {
+            new FileLogger(logFile);
+            assertThat(Files.readAllLines(logFile)).hasSize(1);
+        } finally {
+            Files.deleteIfExists(logFile);
+        }
     }
 
     @Test
