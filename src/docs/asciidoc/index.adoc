@@ -22,7 +22,7 @@ TIP: Do you want to improve this page? Please git-link:self[edit it on GitHub, e
 == Description
 
 When AsciidoctorJ converts a document, it writes issues to the console (malformed AsciiDoc constructs, missing attribute, errors…).
-This extension collect those issues and to write them into a single log file: `build/asciidoctor.log`.
+This extension collects those issues in a single log file, `build/asciidoctor.log` by default.
 This file can be then used by other tools.
 For example the Jenkins link:https://wiki.jenkins.io/x/1YTeCQ[Warnings Next Generation Plugin], can collect the asciidoctor issues in order to display them as part of the job result.
 
@@ -40,9 +40,23 @@ include::{rootdir}/usage/gradle-example/README.adoc[leveloffset=1, tags=gradle-i
 
 For a complete example, see: git-link:usage/gradle-example/build.gradle[build.gradle, branch="master"]
 
+=== Log file location
+
+Set the `ASCIIDOCTOR_LOG_FILE` environment variable to the path of the log file before starting the build.
+The following example writes the log to the `reports` directory.
+
+[source,shell]
+----
+export ASCIIDOCTOR_LOG_FILE=reports/asciidoctor.log
+----
+
+Relative paths are resolved from the working directory of the process running AsciidoctorJ.
+The extension creates missing parent directories and appends to an existing log file.
+If the variable is unset or blank, the extension uses `build/asciidoctor.log`.
+
 === Output example
 
-The content of the `build/asciidoc.adoc` example can look like this:
+The default log file `build/asciidoctor.log` can contain entries like the following.
 
 .Example content for the log file
 ----

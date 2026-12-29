@@ -33,14 +33,21 @@ public class FileLogger implements LogHandler {
     private final Path path;
 
     public FileLogger() {
-        this(Paths.get("build/asciidoctor.log"));
+        this(resolveLogPath(System.getenv("ASCIIDOCTOR_LOG_FILE")));
+    }
+
+    static Path resolveLogPath(String value) {
+        return Paths.get(value == null || value.isBlank() ? "build/asciidoctor.log" : value);
     }
 
     FileLogger(Path path) {
         this.path = path;
         try {
             if (Files.notExists(path)) {
-                Files.createDirectories(path.getParent());
+                Path parent = path.getParent();
+                if (parent != null) {
+                    Files.createDirectories(parent);
+                }
                 Files.createFile(path);
             }
             String timestamp = Instant.now()
